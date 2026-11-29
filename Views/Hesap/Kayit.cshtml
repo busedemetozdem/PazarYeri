@@ -1,0 +1,85 @@
+@model KayitVM
+@{ ViewData["Title"] = "Üye Ol"; }
+
+<div class="kart giris-kart mx-auto p-4 p-md-5 my-4" style="max-width:540px">
+    <h3 class="fw-bold text-center mb-1">Üye Ol</h3>
+    <p class="text-center text-muted mb-4">Alışveriş yapmak ya da mağaza açmak için hesap oluştur</p>
+
+    <form asp-action="Kayit" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+
+        @* Hesap türü seçimi: satıcı seçilirse mağaza alanları açılır (DOM) *@
+        <div class="btn-group w-100 mb-4" role="group">
+            <input type="radio" class="btn-check" asp-for="HesapTuru" value="@RolAdlari.Tuketici" id="turTuketici" />
+            <label class="btn btn-outline-turuncu" for="turTuketici"><i class="bi bi-bag"></i> Müşteri</label>
+            <input type="radio" class="btn-check" asp-for="HesapTuru" value="@RolAdlari.Uretici" id="turUretici" />
+            <label class="btn btn-outline-turuncu" for="turUretici"><i class="bi bi-shop"></i> Satıcı (Mağaza)</label>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="AdSoyad" class="form-label"></label>
+            <input asp-for="AdSoyad" class="form-control" />
+            <span asp-validation-for="AdSoyad" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Email" class="form-label"></label>
+            <input asp-for="Email" class="form-control" />
+            <span asp-validation-for="Email" class="text-danger small"></span>
+        </div>
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Sifre" class="form-label"></label>
+                <input asp-for="Sifre" class="form-control" />
+                <div class="progress mt-1" style="height:4px"><div id="sifreGucu" class="progress-bar" style="width:0"></div></div>
+                <span asp-validation-for="Sifre" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label asp-for="SifreTekrar" class="form-label"></label>
+                <input asp-for="SifreTekrar" class="form-control" />
+                <span asp-validation-for="SifreTekrar" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div id="magazaAlanlari" class="border rounded-3 p-3 mb-3 bg-light">
+            <div class="small text-muted mb-2"><i class="bi bi-info-circle"></i> Satıcı hesapları admin onayından sonra ürün ekleyebilir.</div>
+            <div class="mb-3">
+                <label asp-for="MagazaAdi" class="form-label"></label>
+                <input asp-for="MagazaAdi" class="form-control" />
+                <span asp-validation-for="MagazaAdi" class="text-danger small"></span>
+            </div>
+            <div>
+                <label asp-for="MagazaAciklama" class="form-label"></label>
+                <textarea asp-for="MagazaAciklama" class="form-control" rows="2"></textarea>
+            </div>
+        </div>
+
+        <button type="submit" class="btn btn-turuncu w-100 py-2">Hesap Oluştur</button>
+    </form>
+
+    <p class="text-center mt-4 mb-0 small">Zaten üye misin? <a asp-action="Giris" class="text-turuncu fw-semibold">Giriş yap</a></p>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        function magazaAlanlariniAyarla() {
+            const satici = $("#turUretici").is(":checked");
+            $("#magazaAlanlari").toggle(satici);
+        }
+        $("input[name='HesapTuru']").on("change", magazaAlanlariniAyarla);
+        magazaAlanlariniAyarla();
+
+        // Şifre gücü göstergesi (DOM)
+        $("#Sifre").on("input", function () {
+            const s = $(this).val();
+            let puan = 0;
+            if (s.length >= 6) puan++;
+            if (s.length >= 10) puan++;
+            if (/[A-Z]/.test(s) && /[a-z]/.test(s)) puan++;
+            if (/\d/.test(s)) puan++;
+            if (/[^A-Za-z0-9]/.test(s)) puan++;
+            const renk = puan <= 2 ? "bg-danger" : puan <= 3 ? "bg-warning" : "bg-success";
+            $("#sifreGucu").css("width", (puan * 20) + "%").removeClass("bg-danger bg-warning bg-success").addClass(renk);
+        });
+    </script>
+}

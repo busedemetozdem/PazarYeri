@@ -1,0 +1,58 @@
+@model Siparisler
+@{ ViewData["Title"] = $"Sipariş #{Model.SiparisId}"; }
+
+<a asp-action="Index" class="small text-muted text-decoration-none"><i class="bi bi-arrow-left"></i> Siparişlerim</a>
+<h4 class="fw-bold my-3">Sipariş #@Model.SiparisId</h4>
+
+<div class="row g-4">
+    <div class="col-lg-8">
+        <div class="kart">
+            @foreach (var d in Model.SiparisDetaylaris)
+            {
+                var g = d.Urun.AnaGorsel();
+                <div class="d-flex gap-3 p-3 border-bottom align-items-center">
+                    @if (g is not null) { <img src="@g" class="tablo-gorsel" style="width:64px;height:64px" alt="" /> }
+                    <div class="flex-grow-1">
+                        <div class="small text-muted">Satıcı: @d.Urun.Uretici.MagazaAdi</div>
+                        <a asp-controller="Home" asp-action="Detay" asp-route-id="@d.UrunId" class="text-dark fw-semibold text-decoration-none">@d.Urun.Ad</a>
+                        <div class="small text-muted">@d.Adet adet × @Para.TL(d.BirimFiyat)</div>
+                    </div>
+                    <div class="text-end">
+                        <span class="badge text-bg-@SiparisDurumlari.Renk(d.Durum) js-durum">@d.Durum</span>
+                        @if (d.Durum == SiparisDurumlari.Hazirlaniyor)
+                        {
+                            <div><button class="btn btn-link btn-sm text-danger p-0 mt-1 js-iptal" data-id="@d.SiparisDetayId">İptal et</button></div>
+                        }
+                    </div>
+                </div>
+            }
+        </div>
+    </div>
+    <div class="col-lg-4">
+        <div class="kart p-4 mb-3">
+            <h6 class="fw-bold">Teslimat Adresi</h6>
+            <p class="small mb-0"><strong>@(Model.Adres.Baslik ?? "Adres")</strong><br />@Model.Adres.AcikAdres<br />@Model.Adres.Ilce / @Model.Adres.Il</p>
+        </div>
+        <div class="kart p-4">
+            <div class="d-flex justify-content-between small"><span>Sipariş tarihi</span><span>@Tarih.Goster(Model.SiparisTarihi)</span></div>
+            <hr />
+            <div class="d-flex justify-content-between fw-bold fs-5"><span>Toplam</span><span class="text-turuncu">@Para.TL(Model.ToplamTutar)</span></div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(".js-iptal").on("click", function () {
+            if (!confirm("Bu ürünü iptal etmek istediğinize emin misiniz?")) return;
+            const $btn = $(this);
+            $.post("/Siparis/SatirIptal", { id: $btn.data("id") }).done(r => {
+                if (!r.ok) return bildir(r.mesaj, "danger");
+                $btn.closest(".text-end").find(".js-durum")
+                    .attr("class", "badge text-bg-" + r.renk + " js-durum").text(r.durum);
+                $btn.remove();
+                bildir("Ürün iptal edildi.", "info");
+            });
+        });
+    </script>
+}

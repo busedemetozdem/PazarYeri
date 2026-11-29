@@ -1,0 +1,14 @@
+@model Yorumlar
+<div class="border-bottom py-3">
+    <div class="d-flex justify-content-between">
+        <div>
+            @GorunumYardimcilari.Yildizlar(Model.Puan)
+            <strong class="ms-2">@Model.Kullanici.AdSoyad</strong>
+        </div>
+        <small class="text-muted">@Tarih.Goster(Model.Tarih)</small>
+    </div>
+    @if (!string.IsNullOrEmpty(Model.Metin))
+    {
+        <p class="mb-0 mt-2">@Model.Metin</p>
+    }
+</div>

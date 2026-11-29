@@ -1,0 +1,28 @@
+@model List<Markalar>
+@{ ViewData["Title"] = "Markalar"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0">Markalar</h4>
+    <a asp-action="Ekle" class="btn btn-turuncu btn-sm"><i class="bi bi-plus-lg"></i> Yeni Marka</a>
+</div>
+
+<div class="kart">
+    <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Marka</th><th class="text-center">Ürün</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var m in Model)
+            {
+                <tr>
+                    <td><strong>@m.Ad</strong></td>
+                    <td class="text-center">@m.Urunlers.Count</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Duzenle" asp-route-id="@m.MarkaId" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                        <form asp-action="Sil" asp-route-id="@m.MarkaId" method="post" class="d-inline js-onayli" data-mesaj="Marka silinsin mi?">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

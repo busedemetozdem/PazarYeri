@@ -1,0 +1,127 @@
+@model UrunFormVM
+@{
+    var yeni = Model.UrunId == 0;
+    ViewData["Title"] = yeni ? "Yeni Ürün" : "Ürünü Düzenle";
+}
+
+<div class="kart p-4">
+    <h4 class="fw-bold mb-3">@ViewData["Title"]</h4>
+
+    <form asp-action="@(yeni ? "Ekle" : "Duzenle")" asp-route-id="@(yeni ? null : (int?)Model.UrunId)" method="post" enctype="multipart/form-data">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger small"></div>
+
+        <div class="mb-3">
+            <label asp-for="Ad" class="form-label"></label>
+            <input asp-for="Ad" class="form-control" />
+            <span asp-validation-for="Ad" class="text-danger small"></span>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="KategoriId" class="form-label"></label>
+                <select asp-for="KategoriId" asp-items="Model.KategoriListesi" class="form-select">
+                    <option value="">Seçin...</option>
+                </select>
+                <span asp-validation-for="KategoriId" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="MarkaId" class="form-label"></label>
+                <select asp-for="MarkaId" asp-items="Model.MarkaListesi" class="form-select">
+                    <option value="">Seçin...</option>
+                </select>
+                <span asp-validation-for="MarkaId" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label asp-for="Fiyat" class="form-label"></label>
+                <div class="input-group">
+                    <input asp-for="Fiyat" class="form-control" type="number" step="0.01" min="0" />
+                    <span class="input-group-text">TL</span>
+                </div>
+                <span asp-validation-for="Fiyat" class="text-danger small"></span>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label asp-for="Stok" class="form-label"></label>
+                <input asp-for="Stok" class="form-control" type="number" min="0" />
+                <span asp-validation-for="Stok" class="text-danger small"></span>
+            </div>
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Aciklama" class="form-label"></label>
+            <textarea asp-for="Aciklama" class="form-control" rows="4"></textarea>
+        </div>
+
+        @if (Model.MevcutGorseller.Any())
+        {
+            <label class="form-label">Mevcut görseller <small class="text-muted">(yıldız = ana görsel)</small></label>
+            <div class="d-flex flex-wrap gap-2 mb-3" id="mevcutGorseller">
+                @foreach (var g in Model.MevcutGorseller)
+                {
+                    <div class="position-relative gorsel-kutu" data-id="@g.GorselId">
+                        <img src="@g.Url" class="tablo-gorsel" style="width:96px;height:96px" alt="" />
+                        <div class="position-absolute bottom-0 start-0 end-0 d-flex justify-content-between p-1">
+                            <button type="button" class="btn btn-sm btn-light py-0 px-1 js-ana-yap" title="Ana görsel yap"><i class="bi @(g.AnaGorselMi ? "bi-star-fill text-warning" : "bi-star")"></i></button>
+                            <button type="button" class="btn btn-sm btn-light py-0 px-1 text-danger js-gorsel-sil" title="Sil"><i class="bi bi-x-lg"></i></button>
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+
+        <div class="mb-3">
+            <label asp-for="YeniGorseller" class="form-label">@(yeni ? "Görseller" : "Yeni görsel ekle")</label>
+            <input asp-for="YeniGorseller" type="file" class="form-control" multiple accept="image/*" />
+            <span asp-validation-for="YeniGorseller" class="text-danger small"></span>
+            <div id="onizleme" class="d-flex flex-wrap gap-2 mt-2"></div>
+        </div>
+
+        <div class="form-check form-switch mb-4">
+            <input asp-for="AktifMi" class="form-check-input" />
+            <label asp-for="AktifMi" class="form-check-label"></label>
+        </div>
+
+        <button class="btn btn-turuncu"><i class="bi bi-check-lg"></i> Kaydet</button>
+        <a asp-action="Index" class="btn btn-light">Vazgeç</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        // Seçilen görsellerin önizlemesi (FileReader + DOM)
+        $("#YeniGorseller").on("change", function () {
+            const $o = $("#onizleme").empty();
+            Array.from(this.files).forEach(f => {
+                const r = new FileReader();
+                r.onload = e => $o.append($("<img>", { src: e.target.result, class: "tablo-gorsel", css: { width: 96, height: 96 } }));
+                r.readAsDataURL(f);
+            });
+        });
+
+        // Görsel sil (AJAX)
+        $(".js-gorsel-sil").on("click", function () {
+            if (!confirm("Görsel silinsin mi?")) return;
+            const $kutu = $(this).closest(".gorsel-kutu");
+            $.post("@Url.Action("GorselSil")", { id: $kutu.data("id") }).done(r => {
+                if (!r.ok) return bildir(r.mesaj, "danger");
+                $kutu.fadeOut(200, () => $kutu.remove());
+                if (r.yeniAnaId) $(`.gorsel-kutu[data-id=${r.yeniAnaId}] .js-ana-yap i`).attr("class", "bi bi-star-fill text-warning");
+                bildir("Görsel silindi.", "info");
+            });
+        });
+
+        // Ana görsel yap (AJAX)
+        $(".js-ana-yap").on("click", function () {
+            const $kutu = $(this).closest(".gorsel-kutu");
+            $.post("@Url.Action("AnaGorselYap")", { id: $kutu.data("id") }).done(r => {
+                if (!r.ok) return bildir(r.mesaj, "danger");
+                $(".js-ana-yap i").attr("class", "bi bi-star");
+                $kutu.find(".js-ana-yap i").attr("class", "bi bi-star-fill text-warning");
+                bildir("Ana görsel güncellendi.");
+            });
+        });
+    </script>
+}

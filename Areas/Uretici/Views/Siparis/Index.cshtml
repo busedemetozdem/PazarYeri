@@ -1,0 +1,78 @@
+@model List<SiparisDetaylari>
+@{
+    ViewData["Title"] = "Gelen Siparişler";
+    string? secili = ViewBag.Durum;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h4 class="fw-bold mb-0">Gelen Siparişler</h4>
+    <div class="btn-group btn-group-sm">
+        <a asp-action="Index" class="btn btn-outline-secondary @(secili is null ? "active" : "")">Tümü</a>
+        @foreach (var d in SiparisDurumlari.Tumu)
+        {
+            <a asp-action="Index" asp-route-durum="@d" class="btn btn-outline-secondary @(secili == d ? "active" : "")">@d</a>
+        }
+    </div>
+</div>
+
+<div class="kart">
+    @if (!Model.Any())
+    {
+        <p class="text-muted p-4 mb-0 text-center">Bu filtrede sipariş yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Sipariş</th><th>Ürün</th><th>Müşteri / Adres</th><th class="text-end">Tutar</th><th style="width:190px">Kargo Durumu</th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var d in Model)
+                    {
+                        <tr>
+                            <td><strong>#@d.SiparisId</strong><br /><small class="text-muted">@Tarih.Goster(d.Siparis.SiparisTarihi)</small></td>
+                            <td>@d.Urun.Ad<br /><small class="text-muted">@d.Adet adet × @Para.TL(d.BirimFiyat)</small></td>
+                            <td class="small">@d.Siparis.Kullanici.AdSoyad<br /><span class="text-muted">@d.Siparis.Adres.Ilce / @d.Siparis.Adres.Il</span></td>
+                            <td class="text-end text-nowrap fw-semibold">@Para.TL(d.Adet * d.BirimFiyat)</td>
+                            <td>
+                                @if (d.Durum == SiparisDurumlari.IptalEdildi)
+                                {
+                                    <span class="badge text-bg-danger">@d.Durum</span>
+                                }
+                                else
+                                {
+                                    @* Durum değişince AJAX ile kaydedilir *@
+                                    <select class="form-select form-select-sm js-durum border-@SiparisDurumlari.Renk(d.Durum)" data-id="@d.SiparisDetayId" data-onceki="@d.Durum">
+                                        @foreach (var s in SiparisDurumlari.Tumu)
+                                        {
+                                            <option value="@s" selected="@(s == d.Durum)">@s</option>
+                                        }
+                                    </select>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        $(".js-durum").on("change", function () {
+            const $s = $(this), durum = $s.val();
+            if (durum === "İptal Edildi" && !confirm("Sipariş iptal edilecek ve stok geri eklenecek. Emin misiniz?")) {
+                return $s.val($s.data("onceki"));
+            }
+            $.post("@Url.Action("DurumGuncelle")", { id: $s.data("id"), durum }).done(r => {
+                if (!r.ok) { $s.val($s.data("onceki")); return bildir(r.mesaj, "danger"); }
+                $s.data("onceki", durum)
+                  .removeClass("border-warning border-info border-success border-danger").addClass("border-" + r.renk);
+                if (durum === "İptal Edildi") $s.replaceWith(`<span class="badge text-bg-danger">${durum}</span>`);
+                bildir(r.mesaj);
+            });
+        });
+    </script>
+}

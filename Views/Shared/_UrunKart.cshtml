@@ -1,0 +1,47 @@
+@model Urunler
+@{
+    var favoride = ViewData["Favoride"] as bool? ?? false;
+    var gorsel = Model.AnaGorsel();
+    var puan = Model.OrtalamaPuan();
+}
+<div class="urun-kart position-relative d-flex flex-column">
+    @if (User.IsInRole(RolAdlari.Tuketici))
+    {
+        <button type="button" class="favori-btn js-favori" data-urun-id="@Model.UrunId" title="Favorilere ekle">
+            <i class="bi @(favoride ? "bi-heart-fill" : "bi-heart")"></i>
+        </button>
+    }
+    <a asp-controller="Home" asp-action="Detay" asp-route-id="@Model.UrunId">
+        <div class="urun-gorsel">
+            @if (gorsel is not null) { <img src="@gorsel" alt="@Model.Ad" loading="lazy" /> }
+            else { <i class="bi bi-image"></i> }
+        </div>
+    </a>
+    <div class="p-3 d-flex flex-column flex-grow-1">
+        <a asp-controller="Home" asp-action="Detay" asp-route-id="@Model.UrunId">
+            <div class="urun-ad"><strong>@Model.Marka.Ad</strong> @Model.Ad</div>
+        </a>
+        <div class="small my-1">
+            @GorunumYardimcilari.Yildizlar(puan)
+            <span class="text-muted">(@Model.Yorumlars.Count)</span>
+        </div>
+        <div class="small text-muted mb-2"><i class="bi bi-shop"></i> @Model.Uretici.MagazaAdi</div>
+        <div class="mt-auto d-flex align-items-center justify-content-between">
+            <span class="fiyat">@Para.TL(Model.Fiyat)</span>
+            @if (Model.Stok == 0)
+            {
+                <span class="badge text-bg-secondary">Tükendi</span>
+            }
+            else if (User.IsInRole(RolAdlari.Tuketici))
+            {
+                <button type="button" class="btn btn-sm btn-turuncu js-sepete-ekle" data-urun-id="@Model.UrunId" title="Sepete ekle">
+                    <i class="bi bi-cart-plus"></i>
+                </button>
+            }
+            else if (User.Identity?.IsAuthenticated != true)
+            {
+                <a class="btn btn-sm btn-outline-turuncu" asp-controller="Hesap" asp-action="Giris" title="Sepete eklemek için giriş yapın"><i class="bi bi-cart-plus"></i></a>
+            }
+        </div>
+    </div>
+</div>

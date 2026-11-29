@@ -1,0 +1,157 @@
+@model UrunDetayVM
+@{
+    var u = Model.Urun;
+    ViewData["Title"] = u.Ad;
+    var gorseller = u.UrunGorselleris.OrderByDescending(g => g.AnaGorselMi).ThenBy(g => g.GorselId).ToList();
+}
+
+<nav aria-label="breadcrumb">
+    <ol class="breadcrumb small">
+        <li class="breadcrumb-item"><a asp-action="Index">Ana Sayfa</a></li>
+        @if (u.Kategori.UstKategori is not null)
+        {
+            <li class="breadcrumb-item"><a asp-action="Index" asp-route-kategoriId="@u.Kategori.UstKategoriId">@u.Kategori.UstKategori.Ad</a></li>
+        }
+        <li class="breadcrumb-item"><a asp-action="Index" asp-route-kategoriId="@u.KategoriId">@u.Kategori.Ad</a></li>
+        <li class="breadcrumb-item active">@u.Ad</li>
+    </ol>
+</nav>
+
+<div class="row g-4">
+    <div class="col-md-5">
+        <div class="detay-ana-gorsel mb-2 d-flex align-items-center justify-content-center">
+            @if (gorseller.Any()) { <img id="anaGorsel" src="@gorseller[0].Url" alt="@u.Ad" /> }
+            else { <i class="bi bi-image text-muted" style="font-size:5rem"></i> }
+        </div>
+        @if (gorseller.Count > 1)
+        {
+            <div class="d-flex gap-2 flex-wrap">
+                @for (var i = 0; i < gorseller.Count; i++)
+                {
+                    <img src="@gorseller[i].Url" class="kucuk-gorsel @(i == 0 ? "aktif" : "")" alt="" />
+                }
+            </div>
+        }
+    </div>
+
+    <div class="col-md-7">
+        <div class="kart p-4">
+            <div class="text-muted small mb-1"><i class="bi bi-shop"></i> Satıcı: <strong>@u.Uretici.MagazaAdi</strong></div>
+            <h3 class="fw-bold"><span class="text-turuncu">@u.Marka.Ad</span> @u.Ad</h3>
+            <div class="mb-3">
+                @GorunumYardimcilari.Yildizlar(Model.OrtalamaPuan)
+                <span class="ms-1">@Model.OrtalamaPuan.ToString("0.0")</span>
+                <a href="#yorumlar" class="small text-muted ms-2"><span id="yorumSayisi">@u.Yorumlars.Count</span> değerlendirme</a>
+            </div>
+
+            <div class="display-6 fw-bold text-turuncu mb-3">@Para.TL(u.Fiyat)</div>
+
+            @if (u.Stok == 0)
+            {
+                <div class="alert alert-secondary"><i class="bi bi-x-circle"></i> Bu ürün şu an stokta yok.</div>
+            }
+            else
+            {
+                <p class="small text-success mb-3"><i class="bi bi-check-circle"></i> Stokta @u.Stok adet var</p>
+            }
+
+            <div class="d-flex gap-2 align-items-center mb-3">
+                @if (User.IsInRole(RolAdlari.Tuketici))
+                {
+                    @if (u.Stok > 0)
+                    {
+                        <input id="adet" type="number" class="form-control" style="width:90px" value="1" min="1" max="@u.Stok" />
+                        <button type="button" class="btn btn-turuncu btn-lg flex-grow-1 js-sepete-ekle" data-urun-id="@u.UrunId" data-adet-input="#adet">
+                            <i class="bi bi-cart-plus"></i> Sepete Ekle
+                        </button>
+                    }
+                    <button type="button" class="btn btn-outline-turuncu btn-lg js-favori" data-urun-id="@u.UrunId" title="Favorilere ekle">
+                        <i class="bi @(Model.FavorideMi ? "bi-heart-fill" : "bi-heart")"></i>
+                    </button>
+                }
+                else if (User.Identity?.IsAuthenticated != true)
+                {
+                    <a class="btn btn-turuncu btn-lg flex-grow-1" asp-controller="Hesap" asp-action="Giris" asp-route-returnUrl="@Context.Request.Path">
+                        <i class="bi bi-box-arrow-in-right"></i> Satın almak için giriş yapın
+                    </a>
+                }
+                else
+                {
+                    <div class="alert alert-light mb-0 w-100 small">Satın alma işlemi yalnızca müşteri hesaplarıyla yapılabilir.</div>
+                }
+            </div>
+
+            @if (!string.IsNullOrEmpty(u.Aciklama))
+            {
+                <h6 class="fw-semibold mt-4">Ürün Açıklaması</h6>
+                <p class="text-muted mb-0" style="white-space: pre-line">@u.Aciklama</p>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="kart p-4 mt-4" id="yorumlar">
+    <h5 class="fw-bold mb-3">Değerlendirmeler</h5>
+
+    @if (User.IsInRole(RolAdlari.Tuketici) && Model.YorumYapabilir)
+    {
+        <form id="yorumFormu" class="mb-4 p-3 bg-light rounded-3">
+            <input type="hidden" name="UrunId" value="@u.UrunId" />
+            <input type="hidden" name="Puan" id="puanDegeri" value="0" />
+            <div class="puan-sec mb-2">
+                @for (var i = 1; i <= 5; i++) { <i class="bi bi-star-fill" data-puan="@i"></i> }
+            </div>
+            <textarea name="Metin" class="form-control mb-2" rows="2" maxlength="1000" placeholder="Ürün hakkındaki düşüncelerinizi yazın (isteğe bağlı)"></textarea>
+            <button class="btn btn-turuncu btn-sm" type="submit"><i class="bi bi-send"></i> Yorum Gönder</button>
+        </form>
+    }
+
+    <div id="yorumListesi">
+        @foreach (var y in u.Yorumlars.OrderByDescending(y => y.Tarih))
+        {
+            <partial name="_Yorum" model="y" />
+        }
+    </div>
+    @if (!u.Yorumlars.Any())
+    {
+        <p class="text-muted mb-0" id="yorumYok">Henüz değerlendirme yapılmamış. İlk yorumu sen yap!</p>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        // Küçük görsele tıklayınca ana görsel değişir (DOM)
+        $(".kucuk-gorsel").on("click", function () {
+            $("#anaGorsel").attr("src", $(this).attr("src"));
+            $(".kucuk-gorsel").removeClass("aktif");
+            $(this).addClass("aktif");
+        });
+
+        // Yıldız seçimi
+        $(".puan-sec .bi").on("mouseenter click", function (e) {
+            const p = $(this).data("puan");
+            $(".puan-sec .bi").each(function () { $(this).toggleClass("secili", $(this).data("puan") <= p); });
+            if (e.type === "click") $("#puanDegeri").val(p);
+        });
+        $(".puan-sec").on("mouseleave", function () {
+            const p = $("#puanDegeri").val();
+            $(".puan-sec .bi").each(function () { $(this).toggleClass("secili", $(this).data("puan") <= p); });
+        });
+
+        // Yorum gönderme (AJAX): sunucu yeni yorumun HTML'ini döner, listenin başına eklenir
+        $("#yorumFormu").on("submit", function (e) {
+            e.preventDefault();
+            if ($("#puanDegeri").val() == 0) return bildir("Lütfen yıldıza tıklayarak puan verin.", "warning");
+
+            $.post("/Yorum/Ekle", $(this).serialize())
+                .done(html => {
+                    $("#yorumYok").remove();
+                    $(html).hide().prependTo("#yorumListesi").fadeIn(300);
+                    $("#yorumSayisi").text(parseInt($("#yorumSayisi").text()) + 1);
+                    $("#yorumFormu").slideUp();
+                    bildir("Yorumunuz eklendi, teşekkürler!");
+                })
+                .fail(x => bildir(x.responseJSON?.mesaj || "Yorum eklenemedi.", "danger"));
+        });
+    </script>
+}

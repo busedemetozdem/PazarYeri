@@ -1,0 +1,24 @@
+@model VitrinVM
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <span class="text-muted small"><strong class="text-dark">@Model.Urunler.Count</strong> ürün listeleniyor</span>
+</div>
+
+@if (Model.Urunler.Count == 0)
+{
+    <div class="kart p-5 text-center text-muted">
+        <i class="bi bi-search fs-1"></i>
+        <p class="mt-2 mb-0">Aradığınız kriterlere uygun ürün bulunamadı.</p>
+    </div>
+}
+else
+{
+    <div class="row row-cols-2 row-cols-md-3 row-cols-xl-4 g-3">
+        @foreach (var u in Model.Urunler)
+        {
+            <div class="col">
+                <partial name="_UrunKart" model="u" view-data='new ViewDataDictionary(ViewData) { ["Favoride"] = Model.FavoriIdleri.Contains(u.UrunId) }' />
+            </div>
+        }
+    </div>
+}

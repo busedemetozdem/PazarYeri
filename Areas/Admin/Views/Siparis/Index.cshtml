@@ -1,0 +1,44 @@
+@model List<Siparisler>
+@{ ViewData["Title"] = "Tüm Siparişler"; }
+
+<h4 class="fw-bold mb-3">Tüm Siparişler</h4>
+
+<div class="accordion" id="siparisler">
+    @foreach (var s in Model)
+    {
+        <div class="accordion-item">
+            <h2 class="accordion-header">
+                <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#s@(s.SiparisId)">
+                    <span class="me-3"><strong>#@s.SiparisId</strong></span>
+                    <span class="me-3">@s.Kullanici.AdSoyad</span>
+                    <span class="me-3 small text-muted">@Tarih.Goster(s.SiparisTarihi)</span>
+                    <span class="ms-auto me-3 fw-bold text-turuncu">@Para.TL(s.ToplamTutar)</span>
+                </button>
+            </h2>
+            <div id="s@(s.SiparisId)" class="accordion-collapse collapse" data-bs-parent="#siparisler">
+                <div class="accordion-body">
+                    <p class="small text-muted mb-2"><i class="bi bi-geo-alt"></i> @s.Adres.AcikAdres, @s.Adres.Ilce / @s.Adres.Il</p>
+                    <table class="table table-sm mb-0">
+                        <thead><tr><th>Ürün</th><th>Satıcı</th><th>Adet</th><th class="text-end">Tutar</th><th>Durum</th></tr></thead>
+                        <tbody>
+                            @foreach (var d in s.SiparisDetaylaris)
+                            {
+                                <tr>
+                                    <td>@d.Urun.Ad</td>
+                                    <td>@d.Urun.Uretici.MagazaAdi</td>
+                                    <td>@d.Adet</td>
+                                    <td class="text-end">@Para.TL(d.Adet * d.BirimFiyat)</td>
+                                    <td><span class="badge text-bg-@SiparisDurumlari.Renk(d.Durum)">@d.Durum</span></td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+@if (!Model.Any())
+{
+    <div class="kart p-4 text-center text-muted">Henüz sipariş yok.</div>
+}

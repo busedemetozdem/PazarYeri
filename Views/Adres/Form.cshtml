@@ -1,0 +1,36 @@
+@model AdresVM
+@{
+    var yeni = Model.AdresId == 0;
+    ViewData["Title"] = yeni ? "Yeni Adres" : "Adresi Düzenle";
+}
+
+<div class="kart mx-auto p-4" style="max-width:600px">
+    <h4 class="fw-bold mb-3">@ViewData["Title"]</h4>
+    <form asp-action="@(yeni ? "Ekle" : "Duzenle")" asp-route-id="@(yeni ? null : (int?)Model.AdresId)" asp-route-returnUrl="@ViewBag.ReturnUrl" method="post">
+        <div class="mb-3">
+            <label asp-for="Baslik" class="form-label"></label>
+            <input asp-for="Baslik" class="form-control" placeholder="Ev, İş..." />
+        </div>
+        <div class="row">
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Il" class="form-label"></label>
+                <input asp-for="Il" class="form-control" />
+                <span asp-validation-for="Il" class="text-danger small"></span>
+            </div>
+            <div class="col-sm-6 mb-3">
+                <label asp-for="Ilce" class="form-label"></label>
+                <input asp-for="Ilce" class="form-control" />
+                <span asp-validation-for="Ilce" class="text-danger small"></span>
+            </div>
+        </div>
+        <div class="mb-3">
+            <label asp-for="AcikAdres" class="form-label"></label>
+            <textarea asp-for="AcikAdres" class="form-control" rows="3"></textarea>
+            <span asp-validation-for="AcikAdres" class="text-danger small"></span>
+        </div>
+        <button class="btn btn-turuncu">Kaydet</button>
+        <a asp-action="Index" class="btn btn-light">Vazgeç</a>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

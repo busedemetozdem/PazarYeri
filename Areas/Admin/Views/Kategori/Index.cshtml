@@ -1,0 +1,29 @@
+@model List<Kategoriler>
+@{ ViewData["Title"] = "Kategoriler"; }
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h4 class="fw-bold mb-0">Kategoriler</h4>
+    <a asp-action="Ekle" class="btn btn-turuncu btn-sm"><i class="bi bi-plus-lg"></i> Yeni Kategori</a>
+</div>
+
+<div class="kart">
+    <table class="table align-middle mb-0">
+        <thead class="table-light"><tr><th>Kategori</th><th>Üst kategori</th><th class="text-center">Ürün</th><th></th></tr></thead>
+        <tbody>
+            @foreach (var k in Model)
+            {
+                <tr>
+                    <td>@if (k.UstKategoriId is not null) { <span class="text-muted ms-3">↳</span> } <strong>@k.Ad</strong></td>
+                    <td class="text-muted">@(k.UstKategori?.Ad ?? "—")</td>
+                    <td class="text-center">@k.Urunlers.Count</td>
+                    <td class="text-end text-nowrap">
+                        <a asp-action="Duzenle" asp-route-id="@k.KategoriId" class="btn btn-sm btn-outline-secondary"><i class="bi bi-pencil"></i></a>
+                        <form asp-action="Sil" asp-route-id="@k.KategoriId" method="post" class="d-inline js-onayli" data-mesaj="Kategori silinsin mi?">
+                            <button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i></button>
+                        </form>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

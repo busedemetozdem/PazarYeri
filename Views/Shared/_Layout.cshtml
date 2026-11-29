@@ -1,0 +1,120 @@
+﻿<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - PazarYeri</title>
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/lib/bootstrap-icons/bootstrap-icons.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    @* AJAX isteklerinde kullanılan anti-forgery token (site.js header'a ekler) *@
+    <form id="ajaxToken" class="d-none">@Html.AntiForgeryToken()</form>
+
+    <header class="sticky-top shadow-sm">
+        <nav class="navbar navbar-expand-lg bg-white border-bottom">
+            <div class="container">
+                <a class="navbar-brand marka-logo" asp-area="" asp-controller="Home" asp-action="Index">
+                    <i class="bi bi-bag-heart-fill"></i> PazarYeri
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#anaMenu">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+
+                <div class="collapse navbar-collapse" id="anaMenu">
+                    @* Canlı arama: yazdıkça AJAX ile öneri getirir *@
+                    <form class="arama-kutusu mx-lg-4 my-2 my-lg-0 flex-grow-1 position-relative" asp-area="" asp-controller="Home" asp-action="Index" method="get" autocomplete="off">
+                        <div class="input-group">
+                            <input id="aramaKutusu" name="q" class="form-control" placeholder="Ürün, marka ara..." value="@Context.Request.Query["q"]" />
+                            <button class="btn btn-turuncu" type="submit"><i class="bi bi-search"></i></button>
+                        </div>
+                        <div id="aramaOnerileri" class="list-group position-absolute w-100 shadow d-none"></div>
+                    </form>
+
+                    <ul class="navbar-nav ms-auto align-items-lg-center gap-lg-1">
+                        @if (User.Identity?.IsAuthenticated != true)
+                        {
+                            <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Hesap" asp-action="Giris"><i class="bi bi-person"></i> Giriş Yap</a></li>
+                            <li class="nav-item"><a class="btn btn-outline-turuncu btn-sm ms-lg-2" asp-area="" asp-controller="Hesap" asp-action="Kayit">Üye Ol</a></li>
+                        }
+                        else
+                        {
+                            @if (User.IsInRole(RolAdlari.Tuketici))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-area="" asp-controller="Favori" asp-action="Index"><i class="bi bi-heart"></i> Favorilerim</a></li>
+                                <li class="nav-item">
+                                    <a class="nav-link position-relative" asp-area="" asp-controller="Sepet" asp-action="Index">
+                                        <i class="bi bi-cart3"></i> Sepetim
+                                        <span id="sepetRozet" class="badge rounded-pill bg-turuncu d-none">0</span>
+                                    </a>
+                                </li>
+                            }
+                            @if (User.IsInRole(RolAdlari.Uretici))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-area="Uretici" asp-controller="Panel" asp-action="Index"><i class="bi bi-shop"></i> Satıcı Paneli</a></li>
+                            }
+                            @if (User.IsInRole(RolAdlari.Admin))
+                            {
+                                <li class="nav-item"><a class="nav-link" asp-area="Admin" asp-controller="Panel" asp-action="Index"><i class="bi bi-speedometer2"></i> Admin Paneli</a></li>
+                            }
+                            <li class="nav-item dropdown">
+                                <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown">
+                                    <i class="bi bi-person-circle"></i> @User.Identity!.Name
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-end shadow-sm">
+                                    @if (User.IsInRole(RolAdlari.Tuketici))
+                                    {
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Siparis" asp-action="Index"><i class="bi bi-box-seam"></i> Siparişlerim</a></li>
+                                        <li><a class="dropdown-item" asp-area="" asp-controller="Adres" asp-action="Index"><i class="bi bi-geo-alt"></i> Adreslerim</a></li>
+                                        <li><hr class="dropdown-divider" /></li>
+                                    }
+                                    <li>
+                                        <form asp-area="" asp-controller="Hesap" asp-action="Cikis" method="post">
+                                            <button class="dropdown-item text-danger"><i class="bi bi-box-arrow-right"></i> Çıkış Yap</button>
+                                        </form>
+                                    </li>
+                                </ul>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+        @await Component.InvokeAsync("KategoriMenu")
+    </header>
+
+    <div class="container mt-3">
+        @if (TempData["Basari"] is string basari)
+        {
+            <div class="alert alert-success alert-dismissible fade show"><i class="bi bi-check-circle"></i> @basari<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        }
+        @if (TempData["Bilgi"] is string bilgi)
+        {
+            <div class="alert alert-info alert-dismissible fade show"><i class="bi bi-info-circle"></i> @bilgi<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        }
+        @if (TempData["Hata"] is string hata)
+        {
+            <div class="alert alert-danger alert-dismissible fade show"><i class="bi bi-exclamation-triangle"></i> @hata<button type="button" class="btn-close" data-bs-dismiss="alert"></button></div>
+        }
+        <main role="main" class="pb-4">
+            @RenderBody()
+        </main>
+    </div>
+
+    <footer class="site-footer border-top">
+        <div class="container py-3 d-flex flex-wrap justify-content-between gap-2 small text-muted">
+            <span>&copy; 2026 PazarYeri · BLM5227 Web Programlama Projesi</span>
+            <span>ASP.NET Core MVC · Entity Framework Core (Database First) · SQLite</span>
+        </div>
+    </footer>
+
+    @* Bildirimler (toast) *@
+    <div class="toast-container position-fixed bottom-0 end-0 p-3" id="bildirimler"></div>
+
+    <script src="~/lib/jquery/dist/jquery.min.js"></script>
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

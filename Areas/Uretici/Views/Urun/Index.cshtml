@@ -1,0 +1,55 @@
+@model List<Urunler>
+@{ ViewData["Title"] = "Ürünlerim"; }
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h4 class="fw-bold mb-0">Ürünlerim</h4>
+    <div class="d-flex gap-2">
+        <form method="get" class="d-flex">
+            <input name="q" value="@ViewBag.Q" class="form-control form-control-sm" placeholder="Ürün ara..." />
+        </form>
+        <a asp-action="Ekle" class="btn btn-turuncu btn-sm"><i class="bi bi-plus-lg"></i> Yeni Ürün</a>
+    </div>
+</div>
+
+<div class="kart">
+    @if (!Model.Any())
+    {
+        <p class="text-muted p-4 mb-0 text-center">Henüz ürün eklemediniz.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th></th><th>Ürün</th><th>Kategori</th><th class="text-end">Fiyat</th><th class="text-center">Stok</th><th>Durum</th><th></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var u in Model)
+                    {
+                        var g = u.AnaGorsel();
+                        <tr>
+                            <td>@if (g is not null) { <img src="@g" class="tablo-gorsel" alt="" /> } else { <span class="tablo-gorsel d-inline-block"></span> }</td>
+                            <td><strong>@u.Marka.Ad</strong> @u.Ad</td>
+                            <td class="small">@u.Kategori.Ad</td>
+                            <td class="text-end text-nowrap">@Para.TL(u.Fiyat)</td>
+                            <td class="text-center">
+                                @if (u.Stok == 0) { <span class="badge text-bg-danger">0</span> } else { @u.Stok }
+                            </td>
+                            <td>
+                                @if (u.AktifMi) { <span class="badge text-bg-success">Satışta</span> }
+                                else { <span class="badge text-bg-secondary">Pasif</span> }
+                            </td>
+                            <td class="text-end text-nowrap">
+                                <a asp-area="" asp-controller="Home" asp-action="Detay" asp-route-id="@u.UrunId" class="btn btn-sm btn-light" title="Sitede gör" target="_blank"><i class="bi bi-eye"></i></a>
+                                <a asp-action="Duzenle" asp-route-id="@u.UrunId" class="btn btn-sm btn-outline-secondary" title="Düzenle"><i class="bi bi-pencil"></i></a>
+                                <form asp-action="Sil" asp-route-id="@u.UrunId" method="post" class="d-inline js-onayli" data-mesaj="&quot;@u.Ad&quot; silinsin mi?">
+                                    <button class="btn btn-sm btn-outline-danger" title="Sil"><i class="bi bi-trash"></i></button>
+                                </form>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

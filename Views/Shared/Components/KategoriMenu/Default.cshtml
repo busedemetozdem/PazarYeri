@@ -1,0 +1,24 @@
+@model List<Kategoriler>
+
+<nav class="kategori-bar border-bottom bg-white">
+    <div class="container d-flex flex-wrap gap-1 py-1">
+        <a class="kategori-link" asp-controller="Home" asp-action="Index">Tüm Ürünler</a>
+        @foreach (var k in Model)
+        {
+            <div class="dropdown">
+                <a class="kategori-link dropdown-toggle" href="#" data-bs-toggle="dropdown">@k.Ad</a>
+                <ul class="dropdown-menu shadow-sm">
+                    <li><a class="dropdown-item fw-semibold" asp-controller="Home" asp-action="Index" asp-route-kategoriId="@k.KategoriId">Tüm @k.Ad</a></li>
+                    @if (k.InverseUstKategori.Any())
+                    {
+                        <li><hr class="dropdown-divider" /></li>
+                        @foreach (var alt in k.InverseUstKategori.OrderBy(a => a.Ad))
+                        {
+                            <li><a class="dropdown-item" asp-controller="Home" asp-action="Index" asp-route-kategoriId="@alt.KategoriId">@alt.Ad</a></li>
+                        }
+                    }
+                </ul>
+            </div>
+        }
+    </div>
+</nav>

@@ -1,0 +1,24 @@
+@model MagazaVM
+@{ ViewData["Title"] = "Mağaza Ayarları"; }
+
+<div class="kart p-4">
+    <h4 class="fw-bold mb-3">Mağaza Ayarları</h4>
+    <p>Durum:
+        @if (Model.OnayliMi) { <span class="badge text-bg-success">Onaylı</span> }
+        else { <span class="badge text-bg-warning">Onay bekliyor</span> }
+    </p>
+    <form asp-action="Duzenle" method="post">
+        <div class="mb-3">
+            <label asp-for="MagazaAdi" class="form-label"></label>
+            <input asp-for="MagazaAdi" class="form-control" />
+            <span asp-validation-for="MagazaAdi" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Aciklama" class="form-label"></label>
+            <textarea asp-for="Aciklama" class="form-control" rows="3"></textarea>
+        </div>
+        <button class="btn btn-turuncu">Kaydet</button>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

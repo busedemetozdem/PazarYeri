@@ -1,0 +1,62 @@
+@model OdemeVM
+@{ ViewData["Title"] = "Siparişi Tamamla"; }
+
+<h4 class="fw-bold mb-3">Siparişi Tamamla</h4>
+
+<form asp-action="Odeme" method="post">
+    <div asp-validation-summary="All" class="alert alert-danger small"></div>
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="kart p-4 mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h6 class="fw-bold mb-0"><i class="bi bi-geo-alt"></i> Teslimat Adresi</h6>
+                    <a asp-controller="Adres" asp-action="Ekle" asp-route-returnUrl="/Sepet/Odeme" class="btn btn-sm btn-outline-turuncu"><i class="bi bi-plus"></i> Yeni Adres</a>
+                </div>
+                @if (!Model.Adresler.Any())
+                {
+                    <div class="alert alert-warning mb-0">Kayıtlı adresiniz yok. Devam etmek için yeni adres ekleyin.</div>
+                }
+                <div class="row g-2">
+                    @foreach (var a in Model.Adresler)
+                    {
+                        <div class="col-md-6">
+                            <label class="border rounded-3 p-3 w-100 h-100 d-flex gap-2" style="cursor:pointer">
+                                <input type="radio" class="form-check-input mt-1" asp-for="AdresId" value="@a.AdresId" />
+                                <span>
+                                    <strong>@(a.Baslik ?? "Adres")</strong><br />
+                                    <small class="text-muted">@a.AcikAdres<br />@a.Ilce / @a.Il</small>
+                                </span>
+                            </label>
+                        </div>
+                    }
+                </div>
+            </div>
+
+            <div class="kart p-4">
+                <h6 class="fw-bold mb-3"><i class="bi bi-credit-card"></i> Ödeme</h6>
+                <div class="alert alert-light border small mb-0">
+                    <i class="bi bi-info-circle"></i> Bu bir ders projesidir; gerçek ödeme alınmaz. Sipariş "Kapıda ödeme" olarak oluşturulur.
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            <div class="kart p-4">
+                <h6 class="fw-bold">Sipariş Özeti</h6>
+                @foreach (var s in Model.Sepet)
+                {
+                    <div class="d-flex justify-content-between small my-2">
+                        <span>@s.Adet × @s.Urun.Ad</span>
+                        <span class="text-nowrap ms-2">@Para.TL(s.Adet * s.Urun.Fiyat)</span>
+                    </div>
+                }
+                <hr />
+                <div class="d-flex justify-content-between fs-5 fw-bold"><span>Toplam</span><span class="text-turuncu">@Para.TL(Model.Toplam)</span></div>
+                <button type="submit" class="btn btn-turuncu w-100 mt-3 py-2" disabled="@(!Model.Adresler.Any())">
+                    <i class="bi bi-bag-check"></i> Siparişi Ver
+                </button>
+            </div>
+        </div>
+    </div>
+</form>

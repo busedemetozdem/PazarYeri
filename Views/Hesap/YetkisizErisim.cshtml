@@ -1,0 +1,16 @@
+@{ ViewData["Title"] = "Yetkisiz Erişim"; }
+
+<div class="kart mx-auto p-5 my-4 text-center" style="max-width:560px">
+    <i class="bi bi-shield-lock text-danger" style="font-size:4rem"></i>
+    <h3 class="fw-bold mt-3">Bu sayfaya erişim yetkiniz yok</h3>
+    @if (User.IsInRole(RolAdlari.Uretici))
+    {
+        <p class="text-muted">Mağazanız henüz admin tarafından onaylanmadı. Onaylandıktan sonra ürün ekleyebilir ve siparişleri yönetebilirsiniz.</p>
+        <a class="btn btn-turuncu" asp-area="Uretici" asp-controller="Panel" asp-action="Index">Satıcı Paneline Dön</a>
+    }
+    else
+    {
+        <p class="text-muted">Bu sayfa farklı bir kullanıcı rolüne aittir.</p>
+        <a class="btn btn-turuncu" asp-area="" asp-controller="Home" asp-action="Index">Ana Sayfaya Dön</a>
+    }
+</div>

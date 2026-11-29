@@ -1,0 +1,98 @@
+@model List<SepetUrunleri>
+@{
+    ViewData["Title"] = "Sepetim";
+    var toplam = Model.Sum(s => s.Adet * s.Urun.Fiyat);
+}
+
+<h4 class="fw-bold mb-3"><i class="bi bi-cart3"></i> Sepetim</h4>
+
+<div id="bosSepet" class="kart p-5 text-center @(Model.Any() ? "d-none" : "")">
+    <i class="bi bi-cart-x text-muted" style="font-size:4rem"></i>
+    <p class="mt-2 text-muted">Sepetinde ürün bulunmuyor.</p>
+    <a asp-controller="Home" asp-action="Index" class="btn btn-turuncu">Alışverişe Başla</a>
+</div>
+
+@if (Model.Any())
+{
+    <div class="row g-4" id="doluSepet">
+        <div class="col-lg-8">
+            <div class="kart">
+                @foreach (var s in Model)
+                {
+                    var g = s.Urun.AnaGorsel();
+                    <div class="d-flex gap-3 p-3 border-bottom align-items-center sepet-satir" data-id="@s.SepetUrunId">
+                        <a asp-controller="Home" asp-action="Detay" asp-route-id="@s.UrunId">
+                            @if (g is not null) { <img src="@g" class="tablo-gorsel" style="width:80px;height:80px" alt="" /> }
+                            else { <span class="tablo-gorsel d-inline-block" style="width:80px;height:80px"></span> }
+                        </a>
+                        <div class="flex-grow-1">
+                            <div class="small text-muted">@s.Urun.Uretici.MagazaAdi</div>
+                            <a asp-controller="Home" asp-action="Detay" asp-route-id="@s.UrunId" class="text-dark text-decoration-none fw-semibold">@s.Urun.Marka.Ad @s.Urun.Ad</a>
+                            <div class="small text-muted">Birim: @Para.TL(s.Urun.Fiyat)</div>
+                            @if (!s.Urun.AktifMi) { <span class="badge text-bg-danger">Satışta değil</span> }
+                        </div>
+                        <div class="input-group input-group-sm" style="width:120px">
+                            <button class="btn btn-outline-secondary js-adet" data-yon="-1" type="button">−</button>
+                            <input type="number" class="form-control text-center js-adet-input" value="@s.Adet" min="1" max="@s.Urun.Stok" />
+                            <button class="btn btn-outline-secondary js-adet" data-yon="1" type="button">+</button>
+                        </div>
+                        <div class="fw-bold text-turuncu text-end js-satir-toplam" style="width:120px">@Para.TL(s.Adet * s.Urun.Fiyat)</div>
+                        <button class="btn btn-link text-danger js-sil" title="Sepetten çıkar"><i class="bi bi-trash"></i></button>
+                    </div>
+                }
+            </div>
+        </div>
+        <div class="col-lg-4">
+            <div class="kart p-4 sticky-top" style="top:140px">
+                <h6 class="fw-bold">Sipariş Özeti</h6>
+                <div class="d-flex justify-content-between my-2"><span>Ürünler</span><span id="araToplam">@Para.TL(toplam)</span></div>
+                <div class="d-flex justify-content-between my-2"><span>Kargo</span><span class="text-success">Ücretsiz</span></div>
+                <hr />
+                <div class="d-flex justify-content-between fs-5 fw-bold"><span>Toplam</span><span class="text-turuncu" id="genelToplam">@Para.TL(toplam)</span></div>
+                <a asp-action="Odeme" class="btn btn-turuncu w-100 mt-3 py-2">Sepeti Onayla <i class="bi bi-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+}
+
+@section Scripts {
+    <script>
+        // Adet değişince sunucuya AJAX ile kaydedilir; satır ve genel toplam güncellenir
+        function adetKaydet($satir, adet) {
+            $.post("/Sepet/Guncelle", { id: $satir.data("id"), adet })
+                .done(r => {
+                    if (!r.ok) return bildir(r.mesaj, "danger");
+                    if (r.mesaj) bildir(r.mesaj, "warning");
+                    $satir.find(".js-adet-input").val(r.adet);
+                    $satir.find(".js-satir-toplam").text(r.satirToplam);
+                    $("#araToplam, #genelToplam").text(r.toplam);
+                    sepetRozetiniAyarla(r.sayi);
+                });
+        }
+
+        $(".js-adet").on("click", function () {
+            const $satir = $(this).closest(".sepet-satir");
+            const $input = $satir.find(".js-adet-input");
+            const yeni = (parseInt($input.val()) || 1) + parseInt($(this).data("yon"));
+            if (yeni < 1) return;
+            adetKaydet($satir, yeni);
+        });
+
+        $(".js-adet-input").on("change", function () {
+            adetKaydet($(this).closest(".sepet-satir"), parseInt($(this).val()) || 1);
+        });
+
+        $(".js-sil").on("click", function () {
+            const $satir = $(this).closest(".sepet-satir");
+            $.post("/Sepet/Sil", { id: $satir.data("id") }).done(r => {
+                $satir.slideUp(200, () => {
+                    $satir.remove();
+                    if (!$(".sepet-satir").length) { $("#doluSepet").remove(); $("#bosSepet").removeClass("d-none"); }
+                });
+                $("#araToplam, #genelToplam").text(r.toplam);
+                sepetRozetiniAyarla(r.sayi);
+                bildir("Ürün sepetten çıkarıldı.", "info");
+            });
+        });
+    </script>
+}

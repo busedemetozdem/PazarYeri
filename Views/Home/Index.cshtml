@@ -1,0 +1,88 @@
+﻿@model VitrinVM
+@{
+    ViewData["Title"] = "Ana Sayfa";
+    var filtreYok = Model.KategoriId is null && Model.MarkaId is null && string.IsNullOrEmpty(Model.Q);
+    var seciliKategori = Model.Kategoriler.FirstOrDefault(k => k.KategoriId == Model.KategoriId);
+}
+
+@if (filtreYok)
+{
+    <div class="p-4 p-md-5 mb-4 rounded-4 text-white" style="background: linear-gradient(120deg, #f26b1d, #f7a23b);">
+        <h1 class="fw-bold mb-2">Yüzlerce satıcı, tek sepet.</h1>
+        <p class="mb-0 fs-5 opacity-75">Elektronikten modaya, mutfaktan yaşama; aradığın her şey PazarYeri'nde.</p>
+    </div>
+}
+else
+{
+    <h4 class="mb-3">
+        @if (seciliKategori is not null) { @seciliKategori.Ad }
+        @if (!string.IsNullOrEmpty(Model.Q)) { <span>"@Model.Q" için sonuçlar</span> }
+        @if (seciliKategori is null && string.IsNullOrEmpty(Model.Q)) { <span>Ürünler</span> }
+    </h4>
+}
+
+<div class="row g-4">
+    @* Filtreler: değiştikçe ürünler AJAX ile yeniden yüklenir *@
+    <aside class="col-lg-3">
+        <form id="filtreFormu" class="kart p-3" method="get" asp-action="Index">
+            <input type="hidden" name="q" value="@Model.Q" />
+
+            <label class="form-label fw-semibold">Sırala</label>
+            <select name="sirala" class="form-select form-select-sm mb-3 js-filtre">
+                <option value="">En yeniler</option>
+                <option value="fiyat-artan" selected="@(Model.Sirala == "fiyat-artan")">Fiyat: Düşükten yükseğe</option>
+                <option value="fiyat-azalan" selected="@(Model.Sirala == "fiyat-azalan")">Fiyat: Yüksekten düşüğe</option>
+                <option value="puan" selected="@(Model.Sirala == "puan")">En yüksek puan</option>
+            </select>
+
+            <label class="form-label fw-semibold">Kategori</label>
+            <select name="kategoriId" class="form-select form-select-sm mb-3 js-filtre">
+                <option value="">Tümü</option>
+                @foreach (var k in Model.Kategoriler.Where(k => k.UstKategoriId == null))
+                {
+                    <option value="@k.KategoriId" selected="@(Model.KategoriId == k.KategoriId)">@k.Ad</option>
+                    @foreach (var alt in Model.Kategoriler.Where(a => a.UstKategoriId == k.KategoriId))
+                    {
+                        <option value="@alt.KategoriId" selected="@(Model.KategoriId == alt.KategoriId)">&nbsp;&nbsp;› @alt.Ad</option>
+                    }
+                }
+            </select>
+
+            <label class="form-label fw-semibold">Marka</label>
+            <div class="mb-2">
+                <div class="form-check">
+                    <input class="form-check-input js-filtre" type="radio" name="markaId" id="marka0" value="" checked="@(Model.MarkaId is null)" />
+                    <label class="form-check-label" for="marka0">Tümü</label>
+                </div>
+                @foreach (var m in Model.Markalar)
+                {
+                    <div class="form-check">
+                        <input class="form-check-input js-filtre" type="radio" name="markaId" id="marka@(m.MarkaId)" value="@m.MarkaId" checked="@(Model.MarkaId == m.MarkaId)" />
+                        <label class="form-check-label" for="marka@(m.MarkaId)">@m.Ad</label>
+                    </div>
+                }
+            </div>
+            <a asp-action="Index" class="btn btn-sm btn-light w-100 mt-2"><i class="bi bi-x-circle"></i> Filtreleri temizle</a>
+        </form>
+    </aside>
+
+    <section class="col-lg-9">
+        <div id="urunAlani">
+            <partial name="_UrunKartlari" model="Model" />
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script>
+        // Filtre değişince sayfa yenilenmeden ürün listesi AJAX ile güncellenir
+        $(".js-filtre").on("change", function () {
+            const params = $("#filtreFormu").serialize();
+            $("#urunAlani").css("opacity", .5);
+            $.get("/Home/Index?" + params, html => {
+                $("#urunAlani").html(html).css("opacity", 1);
+                history.replaceState(null, "", "/Home/Index?" + params);
+            });
+        });
+    </script>
+}

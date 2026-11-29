@@ -1,0 +1,28 @@
+@{
+    Layout = "/Views/Shared/_Layout.cshtml";
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString();
+    string Aktif(string c) => controller == c ? "active" : "";
+}
+
+<div class="row g-4">
+    <aside class="col-lg-3">
+        <div class="kart p-3 mb-3">
+            <div class="small text-muted">Satıcı Paneli</div>
+            <div class="fw-bold"><i class="bi bi-shop text-turuncu"></i> @User.Identity!.Name</div>
+        </div>
+        <div class="list-group panel-menu shadow-sm">
+            <a class="list-group-item list-group-item-action @Aktif("Panel")" asp-area="Uretici" asp-controller="Panel" asp-action="Index"><i class="bi bi-speedometer2 me-2"></i>Özet</a>
+            <a class="list-group-item list-group-item-action @Aktif("Urun")" asp-area="Uretici" asp-controller="Urun" asp-action="Index"><i class="bi bi-box me-2"></i>Ürünlerim</a>
+            <a class="list-group-item list-group-item-action @Aktif("Siparis")" asp-area="Uretici" asp-controller="Siparis" asp-action="Index"><i class="bi bi-truck me-2"></i>Gelen Siparişler</a>
+            <a class="list-group-item list-group-item-action @Aktif("Magaza")" asp-area="Uretici" asp-controller="Magaza" asp-action="Duzenle"><i class="bi bi-gear me-2"></i>Mağaza Ayarları</a>
+            <a class="list-group-item list-group-item-action" asp-area="" asp-controller="Home" asp-action="Index"><i class="bi bi-arrow-left me-2"></i>Siteye Dön</a>
+        </div>
+    </aside>
+    <div class="col-lg-9">
+        @RenderBody()
+    </div>
+</div>
+
+@section Scripts {
+    @await RenderSectionAsync("Scripts", required: false)
+}

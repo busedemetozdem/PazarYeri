@@ -1,0 +1,27 @@
+@model KategoriVM
+@{
+    var yeni = Model.KategoriId == 0;
+    ViewData["Title"] = yeni ? "Yeni Kategori" : "Kategoriyi Düzenle";
+}
+
+<div class="kart p-4" style="max-width:560px">
+    <h4 class="fw-bold mb-3">@ViewData["Title"]</h4>
+    <form asp-action="@(yeni ? "Ekle" : "Duzenle")" asp-route-id="@(yeni ? null : (int?)Model.KategoriId)" method="post">
+        <div class="mb-3">
+            <label asp-for="Ad" class="form-label"></label>
+            <input asp-for="Ad" class="form-control" />
+            <span asp-validation-for="Ad" class="text-danger small"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="UstKategoriId" class="form-label"></label>
+            <select asp-for="UstKategoriId" asp-items="Model.UstKategoriListesi" class="form-select">
+                <option value="">— Yok (ana kategori) —</option>
+            </select>
+            <span asp-validation-for="UstKategoriId" class="text-danger small"></span>
+        </div>
+        <button class="btn btn-turuncu">Kaydet</button>
+        <a asp-action="Index" class="btn btn-light">Vazgeç</a>
+    </form>
+</div>
+
+@section Scripts { <partial name="_ValidationScriptsPartial" /> }

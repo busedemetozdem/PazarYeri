@@ -1,0 +1,66 @@
+@model UreticiPanelVM
+@{ ViewData["Title"] = "Satıcı Paneli"; }
+
+<h4 class="fw-bold mb-3">@Model.Magaza.MagazaAdi</h4>
+
+@if (!Model.Magaza.OnayliMi)
+{
+    <div class="alert alert-warning d-flex gap-3 align-items-center">
+        <i class="bi bi-hourglass-split fs-3"></i>
+        <div><strong>Mağazanız onay bekliyor.</strong><br />Admin onayından sonra ürün ekleyebilir ve sipariş alabilirsiniz.</div>
+    </div>
+}
+
+<div class="row g-3 mb-4">
+    @{
+        var kartlar = new[]
+        {
+            ("Ürün", Model.UrunSayisi.ToString(), "box", "primary"),
+            ("Bekleyen sipariş", Model.BekleyenSiparis.ToString(), "hourglass", "warning"),
+            ("Satılan adet", Model.ToplamSatisAdedi.ToString(), "bag-check", "success"),
+            ("Ciro", Para.TL(Model.Ciro), "cash-coin", "danger")
+        };
+    }
+    @foreach (var (baslik, deger, ikon, renk) in kartlar)
+    {
+        <div class="col-6 col-md-3">
+            <div class="card stat-kart shadow-sm h-100">
+                <div class="card-body d-flex gap-3 align-items-center">
+                    <div class="ikon bg-@renk-subtle text-@renk"><i class="bi bi-@ikon"></i></div>
+                    <div><div class="small text-muted">@baslik</div><div class="fw-bold fs-5">@deger</div></div>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+<div class="kart p-3">
+    <div class="d-flex justify-content-between align-items-center mb-2">
+        <h6 class="fw-bold mb-0">Son Siparişler</h6>
+        @if (Model.Magaza.OnayliMi) { <a asp-controller="Siparis" asp-action="Index" class="small">Tümü</a> }
+    </div>
+    @if (!Model.SonSiparisler.Any())
+    {
+        <p class="text-muted small mb-0">Henüz sipariş yok.</p>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-sm align-middle mb-0">
+                <thead><tr><th>No</th><th>Ürün</th><th>Müşteri</th><th>Adet</th><th>Durum</th></tr></thead>
+                <tbody>
+                    @foreach (var d in Model.SonSiparisler)
+                    {
+                        <tr>
+                            <td>#@d.SiparisId</td>
+                            <td>@d.Urun.Ad</td>
+                            <td>@d.Siparis.Kullanici.AdSoyad</td>
+                            <td>@d.Adet</td>
+                            <td><span class="badge text-bg-@SiparisDurumlari.Renk(d.Durum)">@d.Durum</span></td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

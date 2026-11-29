@@ -1,0 +1,62 @@
+@model List<Kullanicilar>
+@{
+    ViewData["Title"] = "Kullanıcılar";
+    string? rol = ViewBag.Rol;
+}
+
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+    <h4 class="fw-bold mb-0">Kullanıcılar</h4>
+    <form method="get" class="d-flex gap-2">
+        <select name="rol" class="form-select form-select-sm" onchange="this.form.submit()">
+            <option value="">Tüm roller</option>
+            <option value="@RolAdlari.Admin" selected="@(rol == RolAdlari.Admin)">Admin</option>
+            <option value="@RolAdlari.Uretici" selected="@(rol == RolAdlari.Uretici)">Satıcı</option>
+            <option value="@RolAdlari.Tuketici" selected="@(rol == RolAdlari.Tuketici)">Müşteri</option>
+        </select>
+        <input name="q" value="@ViewBag.Q" class="form-control form-control-sm" placeholder="Ad veya e-posta..." />
+    </form>
+</div>
+
+<div class="kart">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th>Ad Soyad</th><th>E-posta</th><th>Rol</th><th>Kayıt</th><th>Durum</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var k in Model)
+                {
+                    var rolAdi = k.Rol.Ad switch { RolAdlari.Uretici => "Satıcı", RolAdlari.Tuketici => "Müşteri", _ => k.Rol.Ad };
+                    <tr>
+                        <td>@k.AdSoyad @if (k.Ureticiler is not null) { <br /><small class="text-muted"><i class="bi bi-shop"></i> @k.Ureticiler.MagazaAdi</small> }</td>
+                        <td class="small">@k.Email</td>
+                        <td><span class="badge text-bg-light border">@rolAdi</span></td>
+                        <td class="small text-muted">@k.KayitTarihi.ToString("dd.MM.yyyy")</td>
+                        <td class="js-durum">@if (k.AktifMi) { <span class="badge text-bg-success">Aktif</span> } else { <span class="badge text-bg-secondary">Pasif</span> }</td>
+                        <td class="text-end">
+                            @if (k.KullaniciId != User.KullaniciId())
+                            {
+                                <div class="form-check form-switch d-inline-block" title="Aktif / Pasif">
+                                    <input class="form-check-input js-aktiflik" type="checkbox" data-id="@k.KullaniciId" checked="@k.AktifMi" />
+                                </div>
+                            }
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        $(".js-aktiflik").on("change", function () {
+            const $c = $(this);
+            $.post("@Url.Action("AktiflikDegistir")", { id: $c.data("id") }).done(r => {
+                if (!r.ok) { $c.prop("checked", !$c.prop("checked")); return bildir(r.mesaj, "danger"); }
+                $c.closest("tr").find(".js-durum").html(r.aktif
+                    ? '<span class="badge text-bg-success">Aktif</span>'
+                    : '<span class="badge text-bg-secondary">Pasif</span>');
+                bildir(r.mesaj, r.aktif ? "success" : "info");
+            });
+        });
+    </script>
+}

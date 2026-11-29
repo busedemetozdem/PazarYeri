@@ -1,0 +1,49 @@
+@model List<Ureticiler>
+@{ ViewData["Title"] = "Satıcı Onayları"; }
+
+<h4 class="fw-bold mb-3">Satıcılar</h4>
+
+<div class="kart">
+    <div class="table-responsive">
+        <table class="table align-middle mb-0">
+            <thead class="table-light"><tr><th>Mağaza</th><th>Sahibi</th><th class="text-center">Ürün</th><th>Durum</th><th></th></tr></thead>
+            <tbody>
+                @foreach (var u in Model)
+                {
+                    <tr>
+                        <td><strong>@u.MagazaAdi</strong><br /><small class="text-muted">@u.Aciklama</small></td>
+                        <td class="small">@u.Kullanici.AdSoyad<br /><span class="text-muted">@u.Kullanici.Email</span></td>
+                        <td class="text-center">@u.Urunlers.Count</td>
+                        <td class="js-durum">
+                            @if (u.OnayliMi) { <span class="badge text-bg-success">Onaylı</span> }
+                            else { <span class="badge text-bg-warning">Onay bekliyor</span> }
+                        </td>
+                        <td class="text-end">
+                            <button class="btn btn-sm js-onay @(u.OnayliMi ? "btn-outline-danger" : "btn-success")" data-id="@u.UreticiId">
+                                @(u.OnayliMi ? "Onayı Kaldır" : "Onayla")
+                            </button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        // Onay durumu AJAX ile değişir, satır sayfa yenilenmeden güncellenir
+        $(".js-onay").on("click", function () {
+            const $btn = $(this), $satir = $btn.closest("tr");
+            $.post("@Url.Action("OnayDegistir")", { id: $btn.data("id") }).done(r => {
+                if (!r.ok) return bildir(r.mesaj, "danger");
+                $satir.find(".js-durum").html(r.onayli
+                    ? '<span class="badge text-bg-success">Onaylı</span>'
+                    : '<span class="badge text-bg-warning">Onay bekliyor</span>');
+                $btn.text(r.onayli ? "Onayı Kaldır" : "Onayla")
+                    .toggleClass("btn-outline-danger", r.onayli).toggleClass("btn-success", !r.onayli);
+                bildir(r.mesaj);
+            });
+        });
+    </script>
+}
