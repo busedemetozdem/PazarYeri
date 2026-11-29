@@ -1,11 +1,11 @@
-using ETicaret.Data;
+using PazarYeri.Data;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace ETicaret.ViewComponents;
+namespace PazarYeri.ViewComponents;
 
 /// <summary>Üst menüdeki kategori çubuğu (ana kategoriler + alt kategoriler).</summary>
-public class KategoriMenuViewComponent(ETicaretContext db) : ViewComponent
+public class KategoriMenuViewComponent(PazarYeriContext db) : ViewComponent
 {
     public async Task<IViewComponentResult> InvokeAsync()
     {

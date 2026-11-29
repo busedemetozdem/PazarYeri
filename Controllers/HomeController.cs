@@ -1,14 +1,14 @@
 using System.Diagnostics;
-using ETicaret.Altyapi;
-using ETicaret.Data;
-using ETicaret.Models;
-using ETicaret.ViewModels;
+using PazarYeri.Altyapi;
+using PazarYeri.Data;
+using PazarYeri.Models;
+using PazarYeri.ViewModels;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace ETicaret.Controllers;
+namespace PazarYeri.Controllers;
 
-public class HomeController(ETicaretContext db) : Controller
+public class HomeController(PazarYeriContext db) : Controller
 {
     /// <summary>Sadece satışta olan, onaylı ve aktif satıcılara ait ürünler vitrinde görünür.</summary>
     private IQueryable<Urunler> VitrinUrunleri() => db.Urunlers

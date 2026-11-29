@@ -1,10 +1,10 @@
 using System.ComponentModel.DataAnnotations;
-using ETicaret.Altyapi;
-using ETicaret.Models;
+using PazarYeri.Altyapi;
+using PazarYeri.Models;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 
-namespace ETicaret.ViewModels;
+namespace PazarYeri.ViewModels;
 
 // ---------- Hesap ----------
 

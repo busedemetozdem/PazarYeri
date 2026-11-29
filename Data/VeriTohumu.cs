@@ -1,20 +1,20 @@
 using System.Net;
-using ETicaret.Altyapi;
-using ETicaret.Models;
+using PazarYeri.Altyapi;
+using PazarYeri.Models;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
-namespace ETicaret.Data;
+namespace PazarYeri.Data;
 
 /// <summary>
 /// Uygulama ilk açıldığında demo kullanıcıları, ürünleri ve bir örnek siparişi ekler.
-/// Tablolar ve başlangıç verileri (roller, kategoriler, markalar) Database/ETicaretDB_SQLite.sql içindedir;
+/// Tablolar ve başlangıç verileri (roller, kategoriler, markalar) Database/PazarYeriDB_SQLite.sql içindedir;
 /// burada yalnızca şifreleri hash'lenmesi gereken kullanıcılar ve demo içerik eklenir.
 /// Giriş bilgileri README.md dosyasındadır.
 /// </summary>
 public static class VeriTohumu
 {
-    public static async Task YukleAsync(ETicaretContext db, string webRoot)
+    public static async Task YukleAsync(PazarYeriContext db, string webRoot)
     {
         if (await db.Kullanicilars.AnyAsync()) return;
 

@@ -1,4 +1,4 @@
-namespace ETicaret.Models;
+namespace PazarYeri.Models;
 
 public class ErrorViewModel
 {

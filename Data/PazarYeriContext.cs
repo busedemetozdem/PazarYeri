@@ -1,13 +1,13 @@
 ﻿using System;
 using System.Collections.Generic;
-using ETicaret.Models;
+using PazarYeri.Models;
 using Microsoft.EntityFrameworkCore;
 
-namespace ETicaret.Data;
+namespace PazarYeri.Data;
 
-public partial class ETicaretContext : DbContext
+public partial class PazarYeriContext : DbContext
 {
-    public ETicaretContext(DbContextOptions<ETicaretContext> options)
+    public PazarYeriContext(DbContextOptions<PazarYeriContext> options)
         : base(options)
     {
     }

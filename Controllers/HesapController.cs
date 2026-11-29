@@ -1,8 +1,8 @@
 using System.Security.Claims;
-using ETicaret.Altyapi;
-using ETicaret.Data;
-using ETicaret.Models;
-using ETicaret.ViewModels;
+using PazarYeri.Altyapi;
+using PazarYeri.Data;
+using PazarYeri.Models;
+using PazarYeri.ViewModels;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -10,9 +10,9 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace ETicaret.Controllers;
+namespace PazarYeri.Controllers;
 
-public class HesapController(ETicaretContext db) : Controller
+public class HesapController(PazarYeriContext db) : Controller
 {
     private readonly PasswordHasher<Kullanicilar> _hasher = new();
 

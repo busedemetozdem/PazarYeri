@@ -11,18 +11,18 @@ BLM5227 Web Programlama Projesi. Trendyol benzeri bir pazaryeri: satıcılar (ü
 Gerekenler: .NET 10 SDK (Windows'ta Visual Studio 2026 ile birlikte gelir).
 
 ```bash
-cd ETicaret
+cd PazarYeri
 dotnet run
 ```
 
 Tarayıcıda şu adrese gidin: **http://pazaryeri.localhost:5080**
 
-`*.localhost` adresleri her zaman kendi bilgisayarınıza yönlenir; hosts dosyası veya yönetici izni gerekmez. Chrome, Edge, Safari ve Firefox'ta çalışır. Adres `Properties/launchSettings.json` dosyasında tanımlıdır. Visual Studio'da `ETicaret.csproj` dosyasını açıp ▶ ile de çalıştırabilirsiniz.
+`*.localhost` adresleri her zaman kendi bilgisayarınıza yönlenir; hosts dosyası veya yönetici izni gerekmez. Chrome, Edge, Safari ve Firefox'ta çalışır. Adres `Properties/launchSettings.json` dosyasında tanımlıdır. Visual Studio'da `PazarYeri.csproj` dosyasını açıp ▶ ile de çalıştırabilirsiniz.
 
 ### Windows + Visual Studio
 
-1. Zip'i bir klasöre çıkarın (ör. `Belgeler\ETicaret`).
-2. **Visual Studio 2026**'yı açın → *Open a project or solution* → `ETicaret.csproj` dosyasını seçin.
+1. GitHub Desktop → *File → Clone repository* → **busedemetozdem/PazarYeri** ile projeyi indirin (ya da https://github.com/busedemetozdem/PazarYeri → *Code → Download ZIP*).
+2. **Visual Studio 2026**'yı açın → *Open a project or solution* → `PazarYeri.csproj` dosyasını seçin.
    (Proje .NET 10 kullanır; Visual Studio 2022 .NET 10'u açamaz.)
 3. Üstteki yeşil ▶ düğmesinin yanında **http** profilini seçip ▶'e basın.
 4. Tarayıcı **http://pazaryeri.localhost:5080** adresiyle kendiliğinden açılır.
@@ -43,26 +43,26 @@ NuGet paketleri ilk açılışta otomatik iner (internet gerekir). Hata olursa: 
 
 ### Veritabanını sıfırlamak
 
-`ETicaret.db` dosyasını silip SQL script'ini yeniden çalıştırın:
+`PazarYeri.db` dosyasını silip SQL script'ini yeniden çalıştırın:
 
 ```bash
-sqlite3 ETicaret.db < Database/ETicaretDB_SQLite.sql
+sqlite3 PazarYeri.db < Database/PazarYeriDB_SQLite.sql
 ```
 
-Windows'ta aynı işlem DB Browser for SQLite ile yapılabilir: *New Database → ETicaret.db → Execute SQL* sekmesine script'i yapıştırıp çalıştırın.
+Windows'ta aynı işlem DB Browser for SQLite ile yapılabilir: *New Database → PazarYeri.db → Execute SQL* sekmesine script'i yapıştırıp çalıştırın.
 
 ---
 
 ## Database First
 
-1. Tablolar önce SQL ile oluşturuldu: [`Database/ETicaretDB_SQLite.sql`](Database/ETicaretDB_SQLite.sql) (13 tablo + başlangıç verileri)
+1. Tablolar önce SQL ile oluşturuldu: [`Database/PazarYeriDB_SQLite.sql`](Database/PazarYeriDB_SQLite.sql) (13 tablo + başlangıç verileri)
 2. Modeller veritabanından EF ile **üretildi** (Code First kullanılmadı):
 
 ```bash
-dotnet ef dbcontext scaffold "Data Source=ETicaret.db" Microsoft.EntityFrameworkCore.Sqlite -o Models -c ETicaretContext --context-dir Data --no-onconfiguring
+dotnet ef dbcontext scaffold "Data Source=PazarYeri.db" Microsoft.EntityFrameworkCore.Sqlite -o Models -c PazarYeriContext --context-dir Data --no-onconfiguring
 ```
 
-`Models/*.cs` ve `Data/ETicaretContext.cs` dosyaları bu komutun çıktısıdır, elle değiştirilmedi. Form doğrulamaları ayrı ViewModel'lerdedir (`ViewModels/`).
+`Models/*.cs` ve `Data/PazarYeriContext.cs` dosyaları bu komutun çıktısıdır, elle değiştirilmedi. Form doğrulamaları ayrı ViewModel'lerdedir (`ViewModels/`).
 
 **Tablolar:** Roller, Kullanicilar, Ureticiler, Kategoriler (alt-üst ilişkili), Markalar, Urunler, UrunGorselleri, Adresler, SepetUrunleri, Siparisler, SiparisDetaylari, Favoriler, Yorumlar
 
@@ -102,7 +102,7 @@ dotnet ef dbcontext scaffold "Data Source=ETicaret.db" Microsoft.EntityFramework
 | Template / Bootstrap | Bootstrap 5.3 + Bootstrap Icons, `Views/Shared/_Layout.cshtml` |
 | Login ve kayıt sayfaları | `HesapController` → `Giris`, `Kayit` |
 | CRUD işlemleri | Ürün (satıcı), Kategori, Marka (admin), Adres (müşteri), Sepet |
-| Database First (Code First değil) | `Database/ETicaretDB_SQLite.sql` → `dotnet ef dbcontext scaffold` |
+| Database First (Code First değil) | `Database/PazarYeriDB_SQLite.sql` → `dotnet ef dbcontext scaffold` |
 | JavaScript, DOM, jQuery, AJAX | `wwwroot/js/site.js` + sayfa script'leri. Örnekler: canlı arama, sayfa yenilenmeden filtreleme, sepet işlemleri, favori, yorum ekleme, e-posta kontrolü (Remote validation), kargo durumu, satıcı onayı, görsel önizleme, şifre gücü göstergesi |
 | Authentication | Cookie authentication, şifreler `PasswordHasher` ile hash'lenir |
 | Authorization (**policy**) | `Program.cs` → `AdminPolicy`, `UreticiPolicy`, `OnayliUreticiPolicy`, `TuketiciPolicy`. `OnayliUreticiPolicy` özel bir `IAuthorizationHandler` ile satıcının onaylı olup olmadığını veritabanından kontrol eder (`Altyapi/Yetkilendirme.cs`) |
@@ -114,18 +114,18 @@ dotnet ef dbcontext scaffold "Data Source=ETicaret.db" Microsoft.EntityFramework
 ## Klasör yapısı
 
 ```
-ETicaret/
+PazarYeri/
 ├── Altyapi/             Rol/policy sabitleri, yetkilendirme handler'ı, yardımcılar
 ├── Areas/
 │   ├── Admin/           Admin paneli (controller + view)
 │   └── Uretici/         Satıcı paneli (controller + view)
 ├── Controllers/         Vitrin, Hesap, Sepet, Sipariş, Adres, Favori, Yorum
-├── Data/                ETicaretContext (scaffold) + VeriTohumu (demo veriler)
-├── Database/            ETicaretDB_SQLite.sql
+├── Data/                PazarYeriContext (scaffold) + VeriTohumu (demo veriler)
+├── Database/            PazarYeriDB_SQLite.sql
 ├── Models/              Veritabanından üretilen entity sınıfları
 ├── ViewComponents/      Kategori menüsü
 ├── ViewModels/          Form modelleri ve doğrulamalar
 ├── Views/
 ├── wwwroot/             css, js, kütüphaneler, yüklenen görseller
-└── ETicaret.db          SQLite veritabanı
+└── PazarYeri.db         SQLite veritabanı
 ```

@@ -1,9 +1,9 @@
 -- BLM5227 Web Programlama Projesi
--- ETicaretDB.sql dosyasının SQLite sürümü (Mac / DB Browser for SQLite için)
+-- PazarYeriDB.sql dosyasının SQLite sürümü (Mac / DB Browser for SQLite için)
 -- Tablolar, alanlar ve ilişkiler SQL Server sürümüyle aynıdır.
--- Çalıştırma: sqlite3 ETicaret.db < ETicaretDB_SQLite.sql
+-- Çalıştırma: sqlite3 PazarYeri.db < PazarYeriDB_SQLite.sql
 -- EF ile model üretme (Database First):
---   dotnet ef dbcontext scaffold "Data Source=ETicaret.db" Microsoft.EntityFrameworkCore.Sqlite -o Models
+--   dotnet ef dbcontext scaffold "Data Source=PazarYeri.db" Microsoft.EntityFrameworkCore.Sqlite -o Models
 
 PRAGMA foreign_keys = ON;
 

@@ -1,6 +1,6 @@
 using System.Globalization;
 
-namespace ETicaret.Altyapi;
+namespace PazarYeri.Altyapi;
 
 public static class Para
 {
@@ -38,10 +38,10 @@ public static class SiparisDurumlari
 public static class GorunumYardimcilari
 {
     /// <summary>Ürünün ana görselinin adresi (yoksa null).</summary>
-    public static string? AnaGorsel(this ETicaret.Models.Urunler u) =>
+    public static string? AnaGorsel(this PazarYeri.Models.Urunler u) =>
         u.UrunGorselleris.OrderByDescending(g => g.AnaGorselMi).ThenBy(g => g.GorselId).FirstOrDefault()?.Url;
 
-    public static double OrtalamaPuan(this ETicaret.Models.Urunler u) =>
+    public static double OrtalamaPuan(this PazarYeri.Models.Urunler u) =>
         u.Yorumlars.Count == 0 ? 0 : u.Yorumlars.Average(y => y.Puan);
 
     /// <summary>Puanı yıldız ikonları olarak verir: 4.5 → ★★★★½</summary>

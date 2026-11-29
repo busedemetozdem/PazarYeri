@@ -1,16 +1,16 @@
-using ETicaret.Altyapi;
-using ETicaret.Data;
-using ETicaret.Models;
-using ETicaret.ViewModels;
+using PazarYeri.Altyapi;
+using PazarYeri.Data;
+using PazarYeri.Models;
+using PazarYeri.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
-namespace ETicaret.Areas.Admin.Controllers;
+namespace PazarYeri.Areas.Admin.Controllers;
 
 [Area("Admin"), Authorize(Policy = Politikalar.Admin)]
-public class PanelController(ETicaretContext db) : Controller
+public class PanelController(PazarYeriContext db) : Controller
 {
     public async Task<IActionResult> Index()
     {
@@ -35,7 +35,7 @@ public class PanelController(ETicaretContext db) : Controller
 
 /// <summary>Satıcı (üretici) başvurularını onaylama.</summary>
 [Area("Admin"), Authorize(Policy = Politikalar.Admin)]
-public class UreticiController(ETicaretContext db) : Controller
+public class UreticiController(PazarYeriContext db) : Controller
 {
     public async Task<IActionResult> Index() => View(await db.Ureticilers
         .Include(u => u.Kullanici).Include(u => u.Urunlers)
@@ -54,7 +54,7 @@ public class UreticiController(ETicaretContext db) : Controller
 }
 
 [Area("Admin"), Authorize(Policy = Politikalar.Admin)]
-public class KullaniciController(ETicaretContext db) : Controller
+public class KullaniciController(PazarYeriContext db) : Controller
 {
     public async Task<IActionResult> Index(string? rol, string? q)
     {
@@ -83,7 +83,7 @@ public class KullaniciController(ETicaretContext db) : Controller
 }
 
 [Area("Admin"), Authorize(Policy = Politikalar.Admin)]
-public class KategoriController(ETicaretContext db) : Controller
+public class KategoriController(PazarYeriContext db) : Controller
 {
     public async Task<IActionResult> Index() => View(await db.Kategorilers
         .Include(k => k.UstKategori).Include(k => k.Urunlers).Include(k => k.InverseUstKategori)
@@ -156,7 +156,7 @@ public class KategoriController(ETicaretContext db) : Controller
 }
 
 [Area("Admin"), Authorize(Policy = Politikalar.Admin)]
-public class MarkaController(ETicaretContext db) : Controller
+public class MarkaController(PazarYeriContext db) : Controller
 {
     public async Task<IActionResult> Index() =>
         View(await db.Markalars.Include(m => m.Urunlers).OrderBy(m => m.Ad).ToListAsync());
@@ -218,7 +218,7 @@ public class MarkaController(ETicaretContext db) : Controller
 }
 
 [Area("Admin"), Authorize(Policy = Politikalar.Admin)]
-public class SiparisController(ETicaretContext db) : Controller
+public class SiparisController(PazarYeriContext db) : Controller
 {
     public async Task<IActionResult> Index() => View(await db.Siparislers
         .Include(s => s.Kullanici)

@@ -1,19 +1,19 @@
-using ETicaret.Altyapi;
-using ETicaret.Data;
-using ETicaret.Models;
-using ETicaret.ViewModels;
+using PazarYeri.Altyapi;
+using PazarYeri.Data;
+using PazarYeri.Models;
+using PazarYeri.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.Rendering;
 using Microsoft.EntityFrameworkCore;
 
-namespace ETicaret.Areas.Uretici.Controllers;
+namespace PazarYeri.Areas.Uretici.Controllers;
 
 /// <summary>Üretici area'sındaki controller'ların ortak tabanı: giriş yapan satıcının mağazasını bulur.</summary>
 [Area("Uretici")]
-public abstract class UreticiTabanController(ETicaretContext db) : Controller
+public abstract class UreticiTabanController(PazarYeriContext db) : Controller
 {
-    protected readonly ETicaretContext Db = db;
+    protected readonly PazarYeriContext Db = db;
 
     protected async Task<Ureticiler> MagazaAsync()
     {
@@ -23,7 +23,7 @@ public abstract class UreticiTabanController(ETicaretContext db) : Controller
 }
 
 [Authorize(Policy = Politikalar.Uretici)]
-public class PanelController(ETicaretContext db) : UreticiTabanController(db)
+public class PanelController(PazarYeriContext db) : UreticiTabanController(db)
 {
     public async Task<IActionResult> Index()
     {
@@ -49,7 +49,7 @@ public class PanelController(ETicaretContext db) : UreticiTabanController(db)
 }
 
 [Authorize(Policy = Politikalar.Uretici)]
-public class MagazaController(ETicaretContext db) : UreticiTabanController(db)
+public class MagazaController(PazarYeriContext db) : UreticiTabanController(db)
 {
     [HttpGet]
     public async Task<IActionResult> Duzenle()
@@ -75,7 +75,7 @@ public class MagazaController(ETicaretContext db) : UreticiTabanController(db)
 
 /// <summary>Satıcının kendi ürünleri: CRUD + görsel yükleme. Sadece admin onaylı satıcılar erişebilir.</summary>
 [Authorize(Policy = Politikalar.OnayliUretici)]
-public class UrunController(ETicaretContext db, IWebHostEnvironment env) : UreticiTabanController(db)
+public class UrunController(PazarYeriContext db, IWebHostEnvironment env) : UreticiTabanController(db)
 {
     private static readonly string[] IzinliUzantilar = [".jpg", ".jpeg", ".png", ".webp", ".gif"];
     private const long MaksBoyut = 5 * 1024 * 1024;
@@ -301,7 +301,7 @@ public class UrunController(ETicaretContext db, IWebHostEnvironment env) : Ureti
 
 /// <summary>Satıcıya gelen siparişler: her satıcı sadece kendi ürünlerinin satırlarını görür ve durumunu günceller.</summary>
 [Authorize(Policy = Politikalar.OnayliUretici)]
-public class SiparisController(ETicaretContext db) : UreticiTabanController(db)
+public class SiparisController(PazarYeriContext db) : UreticiTabanController(db)
 {
     public async Task<IActionResult> Index(string? durum)
     {

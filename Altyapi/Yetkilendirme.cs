@@ -1,9 +1,9 @@
 using System.Security.Claims;
-using ETicaret.Data;
+using PazarYeri.Data;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.EntityFrameworkCore;
 
-namespace ETicaret.Altyapi;
+namespace PazarYeri.Altyapi;
 
 /// <summary>Veritabanındaki Roller tablosundaki rol adları.</summary>
 public static class RolAdlari
@@ -25,7 +25,7 @@ public static class Politikalar
 /// <summary>Üreticinin mağazası admin tarafından onaylanmış olmalı.</summary>
 public class OnayliUreticiRequirement : IAuthorizationRequirement { }
 
-public class OnayliUreticiHandler(ETicaretContext db) : AuthorizationHandler<OnayliUreticiRequirement>
+public class OnayliUreticiHandler(PazarYeriContext db) : AuthorizationHandler<OnayliUreticiRequirement>
 {
     protected override async Task HandleRequirementAsync(
         AuthorizationHandlerContext context, OnayliUreticiRequirement requirement)

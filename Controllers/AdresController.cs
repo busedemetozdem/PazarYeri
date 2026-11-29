@@ -1,16 +1,16 @@
-using ETicaret.Altyapi;
-using ETicaret.Data;
-using ETicaret.Models;
-using ETicaret.ViewModels;
+using PazarYeri.Altyapi;
+using PazarYeri.Data;
+using PazarYeri.Models;
+using PazarYeri.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace ETicaret.Controllers;
+namespace PazarYeri.Controllers;
 
 /// <summary>Tüketicinin teslimat adresleri: klasik CRUD.</summary>
 [Authorize(Policy = Politikalar.Tuketici)]
-public class AdresController(ETicaretContext db) : Controller
+public class AdresController(PazarYeriContext db) : Controller
 {
     private int KullaniciId => User.KullaniciId()!.Value;
 

@@ -1,6 +1,6 @@
 using System.Globalization;
-using ETicaret.Altyapi;
-using ETicaret.Data;
+using PazarYeri.Altyapi;
+using PazarYeri.Data;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
@@ -12,9 +12,9 @@ var builder = WebApplication.CreateBuilder(args);
 // MVC
 builder.Services.AddControllersWithViews();
 
-// Veritabanı (Database First: ETicaret.db, Database/ETicaretDB_SQLite.sql script'inden oluşturulur)
-builder.Services.AddDbContext<ETicaretContext>(o =>
-    o.UseSqlite(builder.Configuration.GetConnectionString("ETicaret"),
+// Veritabanı (Database First: PazarYeri.db, Database/PazarYeriDB_SQLite.sql script'inden oluşturulur)
+builder.Services.AddDbContext<PazarYeriContext>(o =>
+    o.UseSqlite(builder.Configuration.GetConnectionString("PazarYeri"),
         s => s.UseQuerySplittingBehavior(QuerySplittingBehavior.SplitQuery)));
 
 // AJAX isteklerinde anti-forgery token header ile gönderilir
@@ -33,7 +33,7 @@ builder.Services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationSc
         o.Events.OnValidatePrincipal = async ctx =>
         {
             var id = ctx.Principal?.KullaniciId();
-            var db = ctx.HttpContext.RequestServices.GetRequiredService<ETicaretContext>();
+            var db = ctx.HttpContext.RequestServices.GetRequiredService<PazarYeriContext>();
             if (id is null || !await db.Kullanicilars.AnyAsync(k => k.KullaniciId == id && k.AktifMi))
             {
                 ctx.RejectPrincipal();
@@ -69,7 +69,7 @@ app.UseRequestLocalization(new RequestLocalizationOptions
 // Demo kullanıcılar ve ürünler (veritabanı boşsa)
 using (var scope = app.Services.CreateScope())
 {
-    var db = scope.ServiceProvider.GetRequiredService<ETicaretContext>();
+    var db = scope.ServiceProvider.GetRequiredService<PazarYeriContext>();
     await VeriTohumu.YukleAsync(db, app.Environment.WebRootPath);
 }
 

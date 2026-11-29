@@ -1,15 +1,15 @@
-using ETicaret.Altyapi;
-using ETicaret.Data;
-using ETicaret.Models;
-using ETicaret.ViewModels;
+using PazarYeri.Altyapi;
+using PazarYeri.Data;
+using PazarYeri.Models;
+using PazarYeri.ViewModels;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 
-namespace ETicaret.Controllers;
+namespace PazarYeri.Controllers;
 
 [Authorize(Policy = Politikalar.Tuketici)]
-public class SepetController(ETicaretContext db) : Controller
+public class SepetController(PazarYeriContext db) : Controller
 {
     private int KullaniciId => User.KullaniciId()!.Value;
 

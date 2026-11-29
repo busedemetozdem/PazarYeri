@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 
-namespace ETicaret.Models;
+namespace PazarYeri.Models;
 
 public partial class Adresler
 {
