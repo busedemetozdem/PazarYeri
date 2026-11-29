@@ -1,6 +1,5 @@
 -- BLM5227 Web Programlama Projesi
--- PazarYeriDB.sql dosyasının SQLite sürümü (Mac / DB Browser for SQLite için)
--- Tablolar, alanlar ve ilişkiler SQL Server sürümüyle aynıdır.
+-- PazarYeri veritabanı script'i (SQLite) — DATABASE FIRST: önce bu script çalıştırılır, sonra EF ile model üretilir
 -- Çalıştırma: sqlite3 PazarYeri.db < PazarYeriDB_SQLite.sql
 -- EF ile model üretme (Database First):
 --   dotnet ef dbcontext scaffold "Data Source=PazarYeri.db" Microsoft.EntityFrameworkCore.Sqlite -o Models
